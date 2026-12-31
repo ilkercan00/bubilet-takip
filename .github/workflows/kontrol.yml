@@ -15,7 +15,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install requests beautifulsoup4
+      - run: |
+          pip install requests playwright
+          playwright install chromium
       - env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
@@ -24,6 +26,8 @@ jobs:
       - run: |
           git config user.name "Bot"
           git config user.email "bot@https://github.com"
-          git add son_fiyat.txt
-          git commit -m "Fiyat güncellendi" || exit 0
-          git push
+          if [ -f son_fiyat.txt ]; then
+            git add son_fiyat.txt
+            git commit -m "Fiyat güncellendi" || exit 0
+            git push
+          fi
