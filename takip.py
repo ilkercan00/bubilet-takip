@@ -1,7 +1,7 @@
 import os
 import re
 import requests
-from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
 CHAT_ID = os.environ["CHAT_ID"]
@@ -9,10 +9,14 @@ EVENT_URL = os.environ["EVENT_URL"]
 STATE_FILE = "son_fiyat.txt"
 
 def fiyat_cek():
-    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"}
-    r = requests.get(EVENT_URL, headers=headers, timeout=20)
-    soup = BeautifulSoup(r.text, "html.parser")
-    metin = soup.get_text(" ", strip=True)
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
+        page.goto(EVENT_URL, wait_until="networkidle", timeout=45000)
+        page.wait_for_timeout(3000)
+        metin = page.inner_text("body")
+        browser.close()
+
     fiyatlar = [
         float(m.replace(".", "").replace(",", "."))
         for m in re.findall(r"(\d[\d\.]*(?:,\d{1,2})?)\s*(?:TL|₺)", metin)
@@ -40,3 +44,5 @@ if guncel_fiyat is not None:
 
     with open(STATE_FILE, "w") as f:
         f.write(str(guncel_fiyat))
+else:
+    print("Fiyat bulunamadi.")
