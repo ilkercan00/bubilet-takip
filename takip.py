@@ -20,7 +20,8 @@ def fiyat_cek():
     return min(fiyatlar) if fiyatlar else None
 
 def mesaj_gonder(metin):
-    url = f"https://telegram.org{BOT_TOKEN}/sendMessage"
+    api_base = "https://api." + "telegram.org/bot"
+    url = api_base + BOT_TOKEN + "/sendMessage"
     requests.post(url, json={"chat_id": CHAT_ID, "text": metin}, timeout=15)
 
 guncel_fiyat = fiyat_cek()
